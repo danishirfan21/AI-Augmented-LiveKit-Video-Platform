@@ -4,6 +4,14 @@ from pydantic import BaseModel
 from livekit import api
 from datetime import timedelta
 import os
+import logging
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 from config import settings
 from session_store import session_store
@@ -14,8 +22,8 @@ app = FastAPI(title="LiveKit AI Meeting Platform")
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -66,6 +74,7 @@ async def create_token(request: TokenRequest):
             "participant_name": request.participant_name
         }
     except Exception as e:
+        logger.error(f"Token generation failed: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Token generation failed: {str(e)}")
 
 @app.post("/transcription")
@@ -102,6 +111,7 @@ async def ingest_transcription(request: TranscriptRequest):
             "message": "Transcription processed"
         }
     except Exception as e:
+        logger.error(f"Transcription processing failed: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Transcription processing failed: {str(e)}")
 
 @app.get("/summary/{room_name}")
@@ -114,6 +124,7 @@ async def get_summary(room_name: str):
             "summary": session.summary
         }
     except Exception as e:
+        logger.error(f"Failed to get summary for {room_name}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Failed to get summary: {str(e)}")
 
 @app.get("/action-items/{room_name}")
@@ -126,6 +137,7 @@ async def get_action_items(room_name: str):
             "action_items": session.action_items
         }
     except Exception as e:
+        logger.error(f"Failed to get action items for {room_name}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Failed to get action items: {str(e)}")
 
 @app.get("/transcript/{room_name}")
@@ -146,6 +158,7 @@ async def get_transcript(room_name: str):
             "transcripts": transcripts
         }
     except Exception as e:
+        logger.error(f"Failed to get transcript for {room_name}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Failed to get transcript: {str(e)}")
 
 @app.post("/question")
@@ -179,6 +192,7 @@ async def ask_question(request: QuestionRequest):
             "answer": result.get("answer", "No answer available.")
         }
     except Exception as e:
+        logger.error(f"Question processing failed: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Question processing failed: {str(e)}")
 
 if __name__ == "__main__":

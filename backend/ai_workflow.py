@@ -40,11 +40,11 @@ def summarization(state: AIState) -> AIState:
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", "You are a meeting assistant. Generate a concise, rolling summary of the meeting discussion."),
-        ("user", f"Previous summary: {previous_summary}\n\nNew transcript:\n{chunked_context}\n\nGenerate an updated summary that incorporates new information:")
+        ("user", "Previous summary: {previous_summary}\n\nNew transcript:\n{chunked_context}\n\nGenerate an updated summary that incorporates new information:")
     ])
 
     chain = prompt | llm
-    response = chain.invoke({})
+    response = chain.invoke({"previous_summary": previous_summary, "chunked_context": chunked_context})
     summary = response.content
 
     return {**state, "summary": summary}
@@ -58,11 +58,11 @@ def action_item_extraction(state: AIState) -> AIState:
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", "You are a meeting assistant. Extract clear, actionable items from the meeting transcript. Return only definitive action items, not general discussion points."),
-        ("user", f"Transcript:\n{chunked_context}\n\nExtract action items (one per line, starting with '-'):")
+        ("user", "Transcript:\n{chunked_context}\n\nExtract action items (one per line, starting with '-'):")
     ])
 
     chain = prompt | llm
-    response = chain.invoke({})
+    response = chain.invoke({"chunked_context": chunked_context})
 
     # Parse action items
     action_items = []
@@ -112,11 +112,11 @@ def answer_question(state: AIState) -> AIState:
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", "You are a meeting assistant. Answer questions based only on the meeting transcript provided. If the answer is not in the transcript, say so."),
-        ("user", f"Meeting transcript:\n{chunked_context}\n\nQuestion: {user_question}\n\nAnswer:")
+        ("user", "Meeting transcript:\n{chunked_context}\n\nQuestion: {user_question}\n\nAnswer:")
     ])
 
     chain = prompt | llm
-    response = chain.invoke({})
+    response = chain.invoke({"chunked_context": chunked_context, "user_question": user_question})
 
     return {**state, "answer": response.content}
 
@@ -125,19 +125,19 @@ def create_ai_workflow():
     workflow = StateGraph(AIState)
 
     # Add nodes
-    workflow.add_node("ingestion", transcription_ingestion)
-    workflow.add_node("chunking", chunking_and_context)
-    workflow.add_node("summarization", summarization)
-    workflow.add_node("action_items", action_item_extraction)
-    workflow.add_node("safety", safety_filter)
+    workflow.add_node("ingestion_node", transcription_ingestion)
+    workflow.add_node("chunking_node", chunking_and_context)
+    workflow.add_node("summarization_node", summarization)
+    workflow.add_node("action_items_node", action_item_extraction)
+    workflow.add_node("safety_node", safety_filter)
 
     # Define the flow
-    workflow.set_entry_point("ingestion")
-    workflow.add_edge("ingestion", "chunking")
-    workflow.add_edge("chunking", "summarization")
-    workflow.add_edge("summarization", "action_items")
-    workflow.add_edge("action_items", "safety")
-    workflow.add_edge("safety", END)
+    workflow.set_entry_point("ingestion_node")
+    workflow.add_edge("ingestion_node", "chunking_node")
+    workflow.add_edge("chunking_node", "summarization_node")
+    workflow.add_edge("summarization_node", "action_items_node")
+    workflow.add_edge("action_items_node", "safety_node")
+    workflow.add_edge("safety_node", END)
 
     return workflow.compile()
 
@@ -145,16 +145,16 @@ def create_ai_workflow():
 def create_qa_workflow():
     workflow = StateGraph(AIState)
 
-    workflow.add_node("ingestion", transcription_ingestion)
-    workflow.add_node("chunking", chunking_and_context)
-    workflow.add_node("qa", answer_question)
-    workflow.add_node("safety", safety_filter)
+    workflow.add_node("ingestion_node", transcription_ingestion)
+    workflow.add_node("chunking_node", chunking_and_context)
+    workflow.add_node("qa_node", answer_question)
+    workflow.add_node("safety_node", safety_filter)
 
-    workflow.set_entry_point("ingestion")
-    workflow.add_edge("ingestion", "chunking")
-    workflow.add_edge("chunking", "qa")
-    workflow.add_edge("qa", "safety")
-    workflow.add_edge("safety", END)
+    workflow.set_entry_point("ingestion_node")
+    workflow.add_edge("ingestion_node", "chunking_node")
+    workflow.add_edge("chunking_node", "qa_node")
+    workflow.add_edge("qa_node", "safety_node")
+    workflow.add_edge("safety_node", END)
 
     return workflow.compile()
 

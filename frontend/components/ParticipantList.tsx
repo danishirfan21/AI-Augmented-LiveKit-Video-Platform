@@ -1,32 +1,38 @@
 "use client";
 
 import { useParticipants } from "@livekit/components-react";
-import { ConnectionState } from "livekit-client";
+import { ConnectionQuality } from "livekit-client";
 
 export default function ParticipantList() {
   const participants = useParticipants();
 
-  const getConnectionStateColor = (state: ConnectionState) => {
-    switch (state) {
-      case ConnectionState.Connected:
+  const getConnectionQualityColor = (quality: ConnectionQuality) => {
+    switch (quality) {
+      case ConnectionQuality.Excellent:
+      case ConnectionQuality.Good:
         return "bg-green-500";
-      case ConnectionState.Connecting:
+      case ConnectionQuality.Poor:
         return "bg-yellow-500";
-      case ConnectionState.Disconnected:
+      case ConnectionQuality.Bad:
+      case ConnectionQuality.Lost:
         return "bg-red-500";
       default:
         return "bg-gray-500";
     }
   };
 
-  const getConnectionStateText = (state: ConnectionState) => {
-    switch (state) {
-      case ConnectionState.Connected:
-        return "Connected";
-      case ConnectionState.Connecting:
-        return "Connecting";
-      case ConnectionState.Disconnected:
-        return "Disconnected";
+  const getConnectionQualityText = (quality: ConnectionQuality) => {
+    switch (quality) {
+      case ConnectionQuality.Excellent:
+        return "Excellent";
+      case ConnectionQuality.Good:
+        return "Good";
+      case ConnectionQuality.Poor:
+        return "Poor";
+      case ConnectionQuality.Bad:
+        return "Bad";
+      case ConnectionQuality.Lost:
+        return "Lost";
       default:
         return "Unknown";
     }
@@ -45,7 +51,8 @@ export default function ParticipantList() {
           >
             <div className="flex items-center gap-2">
               <div
-                className={`w-2 h-2 rounded-full ${getConnectionStateColor(
+                title={`Connection: ${getConnectionQualityText(participant.connectionQuality)}`}
+                className={`w-2 h-2 rounded-full ${getConnectionQualityColor(
                   participant.connectionQuality
                 )}`}
               ></div>
