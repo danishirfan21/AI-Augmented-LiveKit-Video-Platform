@@ -13,7 +13,6 @@ export default function ParticipantList() {
         return "bg-green-500";
       case ConnectionQuality.Poor:
         return "bg-yellow-500";
-      case ConnectionQuality.Bad:
       case ConnectionQuality.Lost:
         return "bg-red-500";
       default:
@@ -29,8 +28,6 @@ export default function ParticipantList() {
         return "Good";
       case ConnectionQuality.Poor:
         return "Poor";
-      case ConnectionQuality.Bad:
-        return "Bad";
       case ConnectionQuality.Lost:
         return "Lost";
       default:

@@ -19,14 +19,16 @@ export default function VideoGrid() {
             trackRef={{
               participant: participant,
               source: Track.Source.Camera,
-            }}
+              publication: participant.getTrackPublication(Track.Source.Camera)
+            } as any}
             className="w-full h-full object-cover"
           />
           <AudioTrack
             trackRef={{
               participant: participant,
               source: Track.Source.Microphone,
-            }}
+              publication: participant.getTrackPublication(Track.Source.Microphone)
+            } as any}
           />
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
             <div className="flex items-center justify-between">
