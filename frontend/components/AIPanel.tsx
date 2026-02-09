@@ -65,101 +65,115 @@ export default function AIPanel({ roomName }: AIPanelProps) {
   };
 
   return (
-    <div className="h-full bg-gray-800 flex flex-col">
-      <div className="px-4 py-3 border-b border-gray-700">
-        <h2 className="text-white font-semibold mb-3">AI Assistant</h2>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveTab("summary")}
-            className={`flex-1 px-3 py-2 text-sm rounded-lg transition-colors ${
-              activeTab === "summary"
-                ? "bg-blue-600 text-white"
-                : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-            }`}
-          >
-            Summary
-          </button>
-          <button
-            onClick={() => setActiveTab("actions")}
-            className={`flex-1 px-3 py-2 text-sm rounded-lg transition-colors ${
-              activeTab === "actions"
-                ? "bg-blue-600 text-white"
-                : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-            }`}
-          >
-            Actions
-          </button>
-          <button
-            onClick={() => setActiveTab("qa")}
-            className={`flex-1 px-3 py-2 text-sm rounded-lg transition-colors ${
-              activeTab === "qa"
-                ? "bg-blue-600 text-white"
-                : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-            }`}
-          >
-            Q&A
-          </button>
+    <div className="h-full bg-transparent flex flex-col">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-8 h-8 bg-blue-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h2 className="text-white font-bold text-lg tracking-tight">AI Assistant</h2>
+        </div>
+
+        <div className="flex p-1 bg-white/5 rounded-2xl border border-white/5">
+          {["summary", "actions", "qa"].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab as any)}
+              className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200 ${
+                activeTab === tab
+                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                  : "text-white/40 hover:text-white/60 hover:bg-white/5"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto px-6 pb-6 custom-scrollbar">
         {activeTab === "summary" && (
-          <div>
+          <div className="bg-white/5 rounded-3xl p-5 border border-white/5 shadow-xl">
+            <h3 className="text-blue-400 text-xs font-bold uppercase tracking-widest mb-4">Rolling Summary</h3>
             {summary ? (
-              <div className="text-sm text-gray-300 leading-relaxed">{summary}</div>
+              <div className="text-sm text-white/80 leading-relaxed space-y-4">
+                {summary.split('\n').map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
             ) : (
-              <p className="text-gray-500 text-sm">
-                Summary will appear as the meeting progresses...
-              </p>
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mb-4 animate-pulse">
+                  <svg className="w-6 h-6 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
+                  </svg>
+                </div>
+                <p className="text-white/30 text-xs font-medium px-4">
+                  Transcribing meeting context to generate your summary...
+                </p>
+              </div>
             )}
           </div>
         )}
 
         {activeTab === "actions" && (
-          <div>
+          <div className="space-y-4">
             {actionItems.length > 0 ? (
-              <ul className="space-y-2">
-                {actionItems.map((item, index) => (
-                  <li
-                    key={index}
-                    className="flex items-start gap-2 text-sm text-gray-300"
-                  >
-                    <span className="text-blue-400 mt-0.5">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              actionItems.map((item, index) => (
+                <div
+                  key={index}
+                  className="bg-white/5 rounded-2xl p-4 border border-white/5 flex gap-4 items-start group hover:bg-white/[0.08] transition-colors"
+                >
+                  <div className="mt-1 w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+                  </div>
+                  <span className="text-sm text-white/80 leading-snug">{item}</span>
+                </div>
+              ))
             ) : (
-              <p className="text-gray-500 text-sm">
-                Action items will be extracted automatically...
-              </p>
+              <div className="bg-white/5 rounded-3xl p-10 border border-white/5 text-center">
+                <p className="text-white/30 text-xs font-medium">
+                  No action items detected yet.
+                </p>
+              </div>
             )}
           </div>
         )}
 
         {activeTab === "qa" && (
-          <div className="space-y-4">
-            <form onSubmit={handleAskQuestion} className="space-y-2">
+          <div className="space-y-6">
+            <form onSubmit={handleAskQuestion} className="relative group">
               <textarea
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Ask a question about the meeting..."
-                className="w-full px-3 py-2 bg-gray-700 text-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                placeholder="What was discussed about..."
+                className="w-full px-5 py-4 bg-white/5 text-white rounded-3xl text-sm border border-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:bg-[#1A1D24] transition-all resize-none placeholder:text-white/20"
                 rows={3}
               />
               <button
                 type="submit"
-                disabled={isLoading}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading || !question.trim()}
+                className="absolute bottom-3 right-3 p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:opacity-0 disabled:scale-90 shadow-lg shadow-blue-600/30"
               >
-                {isLoading ? "Thinking..." : "Ask Question"}
+                {isLoading ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                )}
               </button>
             </form>
 
             {answer && (
-              <div className="p-3 bg-gray-700 rounded-lg">
-                <h3 className="text-white font-medium text-sm mb-2">Answer:</h3>
-                <p className="text-gray-300 text-sm leading-relaxed">{answer}</p>
+              <div className="bg-blue-600/10 rounded-3xl p-5 border border-blue-500/20 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-2 h-2 rounded-full bg-blue-500" />
+                  <h3 className="text-blue-400 font-bold text-[10px] uppercase tracking-widest">AI Response</h3>
+                </div>
+                <p className="text-sm text-white/90 leading-relaxed">{answer}</p>
               </div>
             )}
           </div>

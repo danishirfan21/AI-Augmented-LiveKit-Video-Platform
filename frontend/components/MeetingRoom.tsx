@@ -62,39 +62,44 @@ export default function MeetingRoom({ roomName, participantName }: MeetingRoomPr
       connect={true}
       audio={true}
       video={true}
-      className="min-h-screen bg-gray-900"
+      className="min-h-screen bg-[#0F1115] text-white"
     >
-      <div className="flex flex-col h-screen">
-        <header className="bg-gray-800 text-white px-6 py-4 border-b border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-semibold">{roomName}</h1>
-              <p className="text-sm text-gray-400">Joined as {participantName}</p>
-            </div>
-            <a
-              href="/"
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm transition-colors"
-            >
-              Leave Meeting
-            </a>
-          </div>
-        </header>
-
+      <div className="flex flex-col h-screen overflow-hidden">
+        {/* Main Content Area */}
         <div className="flex-1 flex overflow-hidden">
-          <div className="flex-1 flex flex-col">
-            <div className="flex-1 p-4">
+          {/* Left Section: Video and Transcript */}
+          <div className="flex-[0.7] flex flex-col min-w-0 bg-[#0F1115] relative">
+            {/* Room Info Overlay (Top Left) */}
+            <div className="absolute top-6 left-6 z-10 pointer-events-none">
+              <h1 className="text-lg font-bold text-white/90 drop-shadow-md">{roomName}</h1>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                <p className="text-xs text-white/60 font-medium uppercase tracking-wider">Live • {participantName}</p>
+              </div>
+            </div>
+
+            {/* Video Grid Area */}
+            <div className="flex-1 p-6 min-h-0">
               <VideoGrid />
             </div>
-            <div className="h-64 border-t border-gray-700">
-              <TranscriptPanel roomName={roomName} />
+
+            {/* Transcript Area (Slimmer Bottom) */}
+            <div className="h-48 px-6 pb-6 mt-auto">
+              <div className="h-full bg-[#1A1D24]/50 backdrop-blur-md rounded-2xl border border-white/5 shadow-2xl overflow-hidden">
+                <TranscriptPanel roomName={roomName} />
+              </div>
             </div>
           </div>
 
-          <div className="w-80 border-l border-gray-700 flex flex-col">
-            <div className="h-48 border-b border-gray-700">
+          {/* Right Section: Sidebar (Participants & AI) */}
+          <div className="flex-[0.3] min-w-[320px] max-w-[450px] flex flex-col bg-[#161920] border-l border-white/5 shadow-2xl">
+            {/* Participants Stacked on Top */}
+            <div className="flex-[0.35] border-b border-white/5 flex flex-col min-h-0">
               <ParticipantList />
             </div>
-            <div className="flex-1">
+
+            {/* AI Assistant Takes Remaining Space */}
+            <div className="flex-[0.65] flex flex-col min-h-0">
               <AIPanel roomName={roomName} />
             </div>
           </div>
